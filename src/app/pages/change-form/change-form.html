@@ -1,1 +1,192 @@
-<p>change-form works!</p>
+<section class="form-page">
+
+  <header class="page-heading">
+    <div>
+      <a routerLink="/changes" class="back-link">
+        ← Back to changes
+      </a>
+      <h1>New Change Request</h1>
+      <p>Register a new IT infrastructure change.</p>
+    </div>
+    <span class="draft-badge">New draft</span>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+
+    <section class="form-card">
+      <h2>General Information</h2>
+      <p class="description">Describe the planned change.</p>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="title">Change title *</label>
+          <input id="title" formControlName="title"
+                 [attr.aria-invalid]="form.controls.title.invalid && form.controls.title.touched"
+                 [attr.aria-describedby]="form.controls.title.invalid && form.controls.title.touched ? 'title-error' : null"
+                 maxlength="120"
+                 placeholder="Update production Linux server">
+          @if (form.controls.title.touched && form.controls.title.invalid) {
+            <small id="title-error">Enter a valid title (maximum 120 characters).</small>
+          }
+        </div>
+
+        <div class="field full">
+          <label for="description">Description *</label>
+          <textarea id="description" formControlName="description"
+                 [attr.aria-invalid]="form.controls.description.invalid && form.controls.description.touched"
+                 [attr.aria-describedby]="form.controls.description.invalid && form.controls.description.touched ? 'description-error' : null"
+                    rows="4" placeholder="Describe the intervention"></textarea>
+          @if (form.controls.description.touched && form.controls.description.invalid) {
+            <small id="description-error">Description is required.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="system">Affected system *</label>
+          <input id="system" formControlName="affectedSystem"
+                 [attr.aria-invalid]="form.controls.affectedSystem.invalid && form.controls.affectedSystem.touched"
+                 [attr.aria-describedby]="form.controls.affectedSystem.invalid && form.controls.affectedSystem.touched ? 'system-error' : null"
+                 placeholder="Web Server 01">
+          @if (form.controls.affectedSystem.touched && form.controls.affectedSystem.invalid) {
+            <small id="system-error">Affected system is required.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="reason">Reason for change *</label>
+          <input id="reason" formControlName="reason"
+                 [attr.aria-invalid]="form.controls.reason.invalid && form.controls.reason.touched"
+                 [attr.aria-describedby]="form.controls.reason.invalid && form.controls.reason.touched ? 'reason-error' : null"
+                 placeholder="Security maintenance">
+          @if (form.controls.reason.touched && form.controls.reason.invalid) {
+            <small id="reason-error">Reason is required.</small>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Responsibility & Risk</h2>
+      <p class="description">Assign responsibilities and assess risk.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="requestedBy">Requested by *</label>
+          <input id="requestedBy" formControlName="requestedBy"
+                 [attr.aria-invalid]="form.controls.requestedBy.invalid && form.controls.requestedBy.touched"
+                 [attr.aria-describedby]="form.controls.requestedBy.invalid && form.controls.requestedBy.touched ? 'requestedBy-error' : null"
+                 placeholder="Requester name">
+          @if (form.controls.requestedBy.touched && form.controls.requestedBy.invalid) {
+            <small id="requestedBy-error">Requester is required.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="assignedTo">Assigned to</label>
+          <input id="assignedTo" formControlName="assignedTo"
+                 placeholder="Responsible technician">
+        </div>
+
+        <div class="field">
+          <label for="risk">Risk level *</label>
+          <select id="risk" formControlName="risk">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="impact">Impact level *</label>
+          <select id="impact" formControlName="impact">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Schedule</h2>
+      <p class="description">Define the maintenance window.</p>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="start">Planned start *</label>
+          <input id="start" type="datetime-local"
+                 formControlName="plannedStartAt"
+                 [attr.aria-invalid]="form.controls.plannedStartAt.invalid && form.controls.plannedStartAt.touched"
+                 [attr.aria-describedby]="form.controls.plannedStartAt.invalid && form.controls.plannedStartAt.touched ? 'start-error' : null">
+          @if (form.controls.plannedStartAt.touched && form.controls.plannedStartAt.invalid) {
+            <small id="start-error">Start date is required.</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="end">Planned end *</label>
+          <input id="end" type="datetime-local"
+                 formControlName="plannedEndAt"
+                 [attr.aria-invalid]="(form.controls.plannedEndAt.invalid || form.hasError('dateOrder') || form.hasError('invalidDate')) && form.controls.plannedEndAt.touched"
+                 [attr.aria-describedby]="(form.controls.plannedEndAt.invalid || form.hasError('dateOrder') || form.hasError('invalidDate')) && form.controls.plannedEndAt.touched ? 'end-error end-order-error end-invalid-error' : null">
+          @if (form.controls.plannedEndAt.touched && form.controls.plannedEndAt.invalid) {
+            <small id="end-error">End date is required.</small>
+          }
+          @if (form.hasError('dateOrder') && (form.controls.plannedEndAt.touched || form.controls.plannedEndAt.dirty)) {
+            <small id="end-order-error">End must be later than start.</small>
+          }
+          @if (form.hasError('invalidDate') && form.controls.plannedEndAt.touched) {
+            <small id="end-invalid-error">Enter valid start and end dates.</small>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-card">
+      <h2>Implementation & Recovery</h2>
+      <p class="description">Document execution and recovery procedures.</p>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label for="implementation">Implementation plan *</label>
+          <textarea id="implementation"
+                    formControlName="implementationPlan"
+                 [attr.aria-invalid]="form.controls.implementationPlan.invalid && form.controls.implementationPlan.touched"
+                 [attr.aria-describedby]="form.controls.implementationPlan.invalid && form.controls.implementationPlan.touched ? 'implementation-error' : null"
+                    rows="5"
+                    placeholder="Steps required to implement the change"></textarea>
+          @if (form.controls.implementationPlan.touched && form.controls.implementationPlan.invalid) {
+            <small id="implementation-error">Implementation plan is required.</small>
+          }
+        </div>
+
+        <div class="field full">
+          <label for="rollback">Rollback plan *</label>
+          <textarea id="rollback"
+                    formControlName="rollbackPlan"
+                 [attr.aria-invalid]="form.controls.rollbackPlan.invalid && form.controls.rollbackPlan.touched"
+                 [attr.aria-describedby]="form.controls.rollbackPlan.invalid && form.controls.rollbackPlan.touched ? 'rollback-error' : null"
+                    rows="5"
+                    placeholder="Steps to restore the previous state"></textarea>
+          @if (form.controls.rollbackPlan.touched && form.controls.rollbackPlan.invalid) {
+            <small id="rollback-error">Rollback plan is required.</small>
+          }
+        </div>
+      </div>
+    </section>
+
+    @if (saveError()) {
+      <div class="save-error" role="alert">
+        {{ saveError() }}
+      </div>
+    }
+
+    <div class="form-actions">
+      <a routerLink="/changes" class="cancel-button">Cancel</a>
+      <button type="submit" class="save-button" [disabled]="saving()">
+        {{ saving() ? 'Saving...' : 'Save Draft' }}
+      </button>
+    </div>
+
+  </form>
+</section>

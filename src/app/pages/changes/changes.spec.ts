@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { ChangeManagementService } from '../../services/change-management.service';
 import { Changes } from './changes';
 
 describe('Changes', () => {
@@ -8,6 +10,13 @@ describe('Changes', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Changes],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ChangeManagementService,
+          useValue: { getAll: async () => [] }
+        }
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Changes);

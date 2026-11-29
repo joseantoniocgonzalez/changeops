@@ -1,1 +1,80 @@
-<p>changes works!</p>
+<section class="changes-page">
+
+  <header class="page-heading">
+    <div>
+      <h1>Change Requests</h1>
+      <p>Manage and track IT infrastructure changes.</p>
+    </div>
+
+    <a class="new-button" routerLink="/changes/new">
+      + New Change
+    </a>
+  </header>
+
+  <section class="changes-panel" aria-label="Change requests">
+
+    @if (loading()) {
+      <div class="message">
+        <p>Loading change requests...</p>
+      </div>
+    } @else if (error()) {
+      <div class="message" role="alert">
+        <h2>Something went wrong</h2>
+        <p>{{ error() }}</p>
+        <button type="button" (click)="loadChanges()">
+          Try again
+        </button>
+      </div>
+    } @else if (changes().length === 0) {
+      <div class="message">
+        <h2>No change requests yet</h2>
+        <p>Create your first change request to get started.</p>
+        <a routerLink="/changes/new">Create a change</a>
+      </div>
+    } @else {
+
+      <div class="list-heading">
+        <h2>All Changes</h2>
+        <span>{{ changes().length }} requests</span>
+      </div>
+
+      <div class="change-list">
+        @for (change of changes(); track change.id) {
+          <article class="change-item">
+
+            <div class="change-main">
+              <span class="reference">{{ change.reference }}</span>
+
+              <a [routerLink]="['/changes', change.id]">
+                {{ change.title }}
+              </a>
+
+              <p>
+                {{ change.affectedSystem }} ·
+                {{ change.requestedBy }}
+              </p>
+            </div>
+
+            <div class="change-meta">
+              <span class="status">
+                {{ statusLabel(change.status) }}
+              </span>
+
+              <span class="risk">
+                {{ change.risk }} risk
+              </span>
+
+              <time>
+                {{ change.createdAt | date:'dd MMM yyyy' }}
+              </time>
+            </div>
+
+          </article>
+        }
+      </div>
+
+    }
+
+  </section>
+
+</section>
