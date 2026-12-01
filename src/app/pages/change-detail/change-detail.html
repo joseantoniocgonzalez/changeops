@@ -1,1 +1,215 @@
-<p>change-detail works!</p>
+<section class="detail-page">
+
+  @if (loading()) {
+    <div class="message-panel">
+      <p>Loading change request...</p>
+    </div>
+  } @else if (error()) {
+    <div class="message-panel" role="alert">
+      <h2>Unable to load request</h2>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="loadChange()">Try again</button>
+    </div>
+  } @else if (notFound()) {
+    <div class="message-panel">
+      <h2>Change request not found</h2>
+      <p>The requested change does not exist or is no longer available.</p>
+      <a routerLink="/changes">Back to changes</a>
+    </div>
+  } @else if (change(); as item) {
+
+    <header class="page-heading">
+      <a class="back-link" routerLink="/changes">← Back to changes</a>
+
+      <div class="heading-row">
+        <div>
+          <span class="reference">{{ item.reference }}</span>
+          <h1>{{ item.title }}</h1>
+          <p>Change request details and implementation record.</p>
+        </div>
+
+        <span [class]="'status status--' + item.status">
+          {{ statusLabel(item.status) }}
+        </span>
+      </div>
+    </header>
+
+    <div class="detail-grid">
+
+      <main class="detail-content">
+
+        <section class="detail-card">
+          <div class="card-heading">
+            <div>
+              <span class="eyebrow">REQUEST</span>
+              <h2>General information</h2>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="detail-field detail-field--wide">
+              <span>Description</span>
+              <p>{{ item.description }}</p>
+            </div>
+
+            <div class="detail-field">
+              <span>Affected system</span>
+              <p>{{ item.affectedSystem }}</p>
+            </div>
+
+            <div class="detail-field">
+              <span>Reason for change</span>
+              <p>{{ item.reason }}</p>
+            </div>
+
+            <div class="detail-field">
+              <span>Requested by</span>
+              <p>{{ item.requestedBy }}</p>
+            </div>
+
+            <div class="detail-field">
+              <span>Assigned to</span>
+              <p>{{ item.assignedTo || 'Not assigned' }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="detail-card">
+          <div class="card-heading">
+            <div>
+              <span class="eyebrow">SCHEDULE</span>
+              <h2>Maintenance window</h2>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="detail-field">
+              <span>Planned start</span>
+              <p>{{ item.plannedStartAt | date:'dd MMM yyyy, HH:mm' }}</p>
+            </div>
+
+            <div class="detail-field">
+              <span>Planned end</span>
+              <p>{{ item.plannedEndAt | date:'dd MMM yyyy, HH:mm' }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="detail-card">
+          <div class="card-heading">
+            <div>
+              <span class="eyebrow">IMPLEMENTATION</span>
+              <h2>Implementation and recovery</h2>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <div class="detail-field detail-field--wide">
+              <span>Implementation plan</span>
+              <p class="long-text">{{ item.implementationPlan }}</p>
+            </div>
+
+            <div class="detail-field detail-field--wide">
+              <span>Rollback plan</span>
+              <p class="long-text">{{ item.rollbackPlan }}</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <aside class="detail-sidebar">
+
+        <section class="detail-card">
+          <span class="eyebrow">ASSESSMENT</span>
+          <h2>Risk and impact</h2>
+
+          <div class="assessment-row">
+            <span>Risk level</span>
+            <span [class]="'level level--' + item.risk">
+              {{ levelLabel(item.risk) }}
+            </span>
+          </div>
+
+          <div class="assessment-row">
+            <span>Impact level</span>
+            <span [class]="'level level--' + item.impact">
+              {{ levelLabel(item.impact) }}
+            </span>
+          </div>
+        </section>
+
+        <section class="detail-card">
+          <span class="eyebrow">APPROVAL</span>
+          <h2>Review information</h2>
+
+          @if (item.reviewedBy || item.reviewedAt || item.reviewComment) {
+            @if (item.reviewedBy) {
+              <div class="record-field">
+                <span>Reviewed by</span>
+                <p>{{ item.reviewedBy }}</p>
+              </div>
+            }
+
+            @if (item.reviewedAt) {
+              <div class="record-field">
+                <span>Review date</span>
+                <p>{{ item.reviewedAt | date:'dd MMM yyyy, HH:mm' }}</p>
+              </div>
+            }
+
+            @if (item.reviewComment) {
+              <div class="record-field">
+                <span>Review comment</span>
+                <p class="long-text">{{ item.reviewComment }}</p>
+              </div>
+            }
+          } @else {
+            <p class="empty-note">No review recorded yet.</p>
+          }
+        </section>
+
+        <section class="detail-card">
+          <span class="eyebrow">EXECUTION</span>
+          <h2>Execution record</h2>
+
+          @if (item.executedAt || item.outcomeNotes) {
+            @if (item.executedAt) {
+              <div class="record-field">
+                <span>Execution started</span>
+                <p>{{ item.executedAt | date:'dd MMM yyyy, HH:mm' }}</p>
+              </div>
+            }
+
+            @if (item.outcomeNotes) {
+              <div class="record-field">
+                <span>Execution notes</span>
+                <p class="long-text">{{ item.outcomeNotes }}</p>
+              </div>
+            }
+          } @else {
+            <p class="empty-note">No execution recorded yet.</p>
+          }
+        </section>
+
+        <section class="detail-card metadata-card">
+          <span class="eyebrow">RECORD</span>
+          <h2>Request information</h2>
+
+          <div class="record-field">
+            <span>Created</span>
+            <p>{{ item.createdAt | date:'dd MMM yyyy, HH:mm' }}</p>
+          </div>
+
+          <div class="record-field">
+            <span>Last updated</span>
+            <p>{{ item.updatedAt | date:'dd MMM yyyy, HH:mm' }}</p>
+          </div>
+        </section>
+
+      </aside>
+
+    </div>
+  }
+
+</section>

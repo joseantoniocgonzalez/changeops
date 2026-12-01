@@ -1,0 +1,293 @@
+:host {
+  display: block;
+}
+
+.detail-page {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.page-heading {
+  margin-bottom: 26px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: #2563eb;
+}
+
+.heading-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.reference {
+  display: block;
+  margin-bottom: 8px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  color: #17263d;
+  font-size: 28px;
+}
+
+.heading-row p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 22px;
+  align-items: start;
+}
+
+.detail-content,
+.detail-sidebar {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  min-width: 0;
+}
+
+.detail-card {
+  min-width: 0;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.card-heading {
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 7px;
+  color: #64748b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.detail-card h2 {
+  margin: 0 0 22px;
+  color: #17263d;
+  font-size: 17px;
+}
+
+.card-heading h2 {
+  margin-bottom: 0;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 20px;
+}
+
+.detail-field {
+  min-width: 0;
+}
+
+.detail-field--wide {
+  grid-column: 1 / -1;
+}
+
+.detail-field > span,
+.record-field > span {
+  display: block;
+  margin-bottom: 8px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.detail-field p,
+.record-field p {
+  margin: 0;
+  color: #17263d;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.long-text {
+  white-space: pre-wrap;
+}
+
+.status,
+.level {
+  display: inline-block;
+  padding: 7px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status--draft {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.status--pending_approval {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.status--approved,
+.status--completed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status--rejected,
+.status--failed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status--in_progress {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status--cancelled {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.assessment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 13px;
+}
+
+.level--low {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.level--medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.level--high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.record-field {
+  padding: 13px 0;
+  border-top: 1px solid #e2e8f0;
+}
+
+.empty-note {
+  margin: 0;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 8px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.message-panel {
+  padding: 65px 24px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.message-panel h2 {
+  margin: 0 0 12px;
+  color: #17263d;
+  font-size: 19px;
+}
+
+.message-panel p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.message-panel a,
+.message-panel button {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 11px 17px;
+  background: #2563eb;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.message-panel a:hover,
+.message-panel button:hover {
+  background: #1d4ed8;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .heading-row {
+    flex-direction: column;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+
+  .detail-card {
+    padding: 19px;
+  }
+
+  .field-grid,
+  .detail-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-field--wide {
+    grid-column: auto;
+  }
+}
