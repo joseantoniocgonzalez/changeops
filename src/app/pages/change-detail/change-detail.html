@@ -28,11 +28,27 @@
           <p>Change request details and implementation record.</p>
         </div>
 
-        <span [class]="'status status--' + item.status">
-          {{ statusLabel(item.status) }}
-        </span>
+        <div class="heading-actions">
+          <span [class]="'status status--' + item.status">
+            {{ statusLabel(item.status) }}
+          </span>
+
+          @if (item.status === 'draft') {
+            <button
+              class="submit-button"
+              type="button"
+              (click)="submitForApproval()"
+              [disabled]="submitting()">
+              {{ submitting() ? 'Submitting...' : 'Submit for approval' }}
+            </button>
+          }
+        </div>
       </div>
     </header>
+
+    @if (actionError(); as message) {
+      <p class="action-error" role="alert">{{ message }}</p>
+    }
 
     <div class="detail-grid">
 

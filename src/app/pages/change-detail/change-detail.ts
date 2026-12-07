@@ -34,6 +34,8 @@ export class ChangeDetail implements OnInit {
   readonly loading = signal(true);
   readonly notFound = signal(false);
   readonly error = signal<string | null>(null);
+  readonly submitting = signal(false);
+  readonly actionError = signal<string | null>(null);
 
   private readonly statusLabels: Record<ChangeStatus, string> = {
     draft: 'Draft',
@@ -53,6 +55,7 @@ export class ChangeDetail implements OnInit {
   async loadChange(): Promise<void> {
     this.loading.set(true);
     this.error.set(null);
+    this.actionError.set(null);
     this.notFound.set(false);
     this.change.set(null);
 
@@ -77,6 +80,30 @@ export class ChangeDetail implements OnInit {
       this.error.set('Unable to load this change request.');
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  async submitForApproval(): Promise<void> {
+    const current = this.change();
+
+    if (!current || current.status !== 'draft' || this.submitting()) {
+      return;
+    }
+
+    this.submitting.set(true);
+    this.actionError.set(null);
+
+    try {
+      const updated = await this.management.submit(current.id);
+      this.change.set(updated);
+    } catch (error) {
+      this.actionError.set(
+        error instanceof Error
+          ? error.message
+          : 'Unable to submit this change request for approval.'
+      );
+    } finally {
+      this.submitting.set(false);
     }
   }
 

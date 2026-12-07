@@ -35,7 +35,7 @@
 
       <div class="list-heading">
         <h2>All Changes</h2>
-        <span>{{ changes().length }} requests</span>
+        <span>{{ changes().length }} {{ changes().length === 1 ? 'request' : 'requests' }}</span>
       </div>
 
       <div class="change-list">

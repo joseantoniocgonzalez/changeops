@@ -9,6 +9,7 @@ describe('ChangeDetail', () => {
   let component: ChangeDetail;
   let fixture: ComponentFixture<ChangeDetail>;
   let getById: ReturnType<typeof vi.fn>;
+  let submit: ReturnType<typeof vi.fn>;
   let routeId: string | null;
 
   const request: ChangeRequest = {
@@ -34,6 +35,7 @@ describe('ChangeDetail', () => {
   beforeEach(async () => {
     routeId = 'change-123';
     getById = vi.fn().mockResolvedValue(request);
+    submit = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [ChangeDetail],
@@ -50,7 +52,7 @@ describe('ChangeDetail', () => {
         },
         {
           provide: ChangeManagementService,
-          useValue: { getById }
+          useValue: { getById, submit }
         }
       ]
     }).compileComponents();
@@ -123,5 +125,40 @@ describe('ChangeDetail', () => {
 
     expect(component.change()).toEqual(request);
     expect(component.error()).toBeNull();
+  });
+
+it('should submit a draft request for approval', async () => {
+    await render();
+
+    const updated: ChangeRequest = {
+      ...request,
+      status: 'pending_approval'
+    };
+
+    submit.mockResolvedValue(updated);
+
+    await component.submitForApproval();
+
+    expect(submit).toHaveBeenCalledOnce();
+    expect(submit).toHaveBeenCalledWith('change-123');
+    expect(component.change()).toEqual(updated);
+    expect(component.submitting()).toBe(false);
+    expect(component.actionError()).toBeNull();
+  });
+
+  it('should display an error when submission fails', async () => {
+    await render();
+
+    submit.mockRejectedValue(
+      new Error('Unable to submit change.')
+    );
+
+    await component.submitForApproval();
+
+    expect(component.actionError()).toBe(
+      'Unable to submit change.'
+    );
+    expect(component.change()).toEqual(request);
+    expect(component.submitting()).toBe(false);
   });
 });
