@@ -330,3 +330,88 @@ button:focus-visible {
   font-size: 13px;
   line-height: 1.5;
 }
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 18px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+
+.review-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.review-field label {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.review-field input,
+.review-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #17263d;
+  font: inherit;
+  font-size: 13px;
+}
+
+.review-field textarea {
+  resize: vertical;
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.approve-button,
+.reject-button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 7px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.approve-button {
+  background: #15803d;
+}
+
+.reject-button {
+  background: #b91c1c;
+}
+
+.approve-button:hover:not(:disabled) {
+  background: #166534;
+}
+
+.reject-button:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+.approve-button:disabled,
+.reject-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.review-field input:focus-visible,
+.review-field textarea:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}

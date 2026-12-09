@@ -159,6 +159,51 @@
           <span class="eyebrow">APPROVAL</span>
           <h2>Review information</h2>
 
+          @if (item.status === 'pending_approval') {
+            <div class="review-form">
+              <div class="review-field">
+                <label for="reviewer">Reviewer</label>
+                <input
+                  id="reviewer"
+                  type="text"
+                  autocomplete="name"
+                  required
+                  [value]="reviewer()"
+                  (input)="reviewer.set($any($event.target).value)">
+              </div>
+
+              <div class="review-field">
+                <label for="rejection-reason">
+                  Rejection reason (required to reject)
+                </label>
+                <textarea
+                  id="rejection-reason"
+                  rows="3"
+                  [value]="rejectionReason()"
+                  (input)="rejectionReason.set($any($event.target).value)">
+                </textarea>
+              </div>
+
+              <div class="review-actions">
+                <button
+                  class="approve-button"
+                  type="button"
+                  (click)="approveChange()"
+                  [disabled]="reviewing()">
+                  {{ reviewing() ? 'Processing...' : 'Approve' }}
+                </button>
+
+                <button
+                  class="reject-button"
+                  type="button"
+                  (click)="rejectChange()"
+                  [disabled]="reviewing()">
+                  {{ reviewing() ? 'Processing...' : 'Reject' }}
+                </button>
+              </div>
+            </div>
+          }
+
           @if (item.reviewedBy || item.reviewedAt || item.reviewComment) {
             @if (item.reviewedBy) {
               <div class="record-field">

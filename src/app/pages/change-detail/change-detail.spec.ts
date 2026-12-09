@@ -10,6 +10,8 @@ describe('ChangeDetail', () => {
   let fixture: ComponentFixture<ChangeDetail>;
   let getById: ReturnType<typeof vi.fn>;
   let submit: ReturnType<typeof vi.fn>;
+  let approve: ReturnType<typeof vi.fn>;
+  let reject: ReturnType<typeof vi.fn>;
   let routeId: string | null;
 
   const request: ChangeRequest = {
@@ -36,6 +38,8 @@ describe('ChangeDetail', () => {
     routeId = 'change-123';
     getById = vi.fn().mockResolvedValue(request);
     submit = vi.fn();
+    approve = vi.fn();
+    reject = vi.fn();
 
     await TestBed.configureTestingModule({
       imports: [ChangeDetail],
@@ -52,7 +56,7 @@ describe('ChangeDetail', () => {
         },
         {
           provide: ChangeManagementService,
-          useValue: { getById, submit }
+          useValue: { getById, submit, approve, reject }
         }
       ]
     }).compileComponents();
@@ -161,4 +165,108 @@ it('should submit a draft request for approval', async () => {
     expect(component.change()).toEqual(request);
     expect(component.submitting()).toBe(false);
   });
+
+  it('should approve a pending change request', async () => {
+    const pending = { ...request, status: 'pending_approval' as const };
+    getById.mockResolvedValue(pending);
+    await render();
+
+    const updated = {
+      ...pending,
+      status: 'approved' as const,
+      reviewedBy: 'Jose Reviewer',
+      reviewedAt: '2026-12-09T12:00:00.000Z'
+    };
+
+    approve.mockResolvedValue(updated);
+    component.reviewer.set('Jose Reviewer');
+
+    await component.approveChange();
+
+    expect(approve).toHaveBeenCalledOnce();
+    expect(approve).toHaveBeenCalledWith('change-123', 'Jose Reviewer');
+    expect(component.change()).toEqual(updated);
+    expect(component.reviewing()).toBe(false);
+    expect(component.actionError()).toBeNull();
+  });
+
+  it('should reject a pending change request with a reason', async () => {
+    const pending = { ...request, status: 'pending_approval' as const };
+    getById.mockResolvedValue(pending);
+    await render();
+
+    const updated = {
+      ...pending,
+      status: 'rejected' as const,
+      reviewedBy: 'Jose Reviewer',
+      reviewedAt: '2026-12-09T12:00:00.000Z',
+      reviewComment: 'Insufficient rollback plan'
+    };
+
+    reject.mockResolvedValue(updated);
+    component.reviewer.set('Jose Reviewer');
+    component.rejectionReason.set('Insufficient rollback plan');
+
+    await component.rejectChange();
+
+    expect(reject).toHaveBeenCalledOnce();
+    expect(reject).toHaveBeenCalledWith(
+      'change-123',
+      'Jose Reviewer',
+      'Insufficient rollback plan'
+    );
+    expect(component.change()).toEqual(updated);
+    expect(component.reviewing()).toBe(false);
+    expect(component.actionError()).toBeNull();
+  });
+
+  it('should prevent rejection without a reason', async () => {
+    getById.mockResolvedValue({
+      ...request,
+      status: 'pending_approval'
+    });
+    await render();
+
+    component.reviewer.set('Jose Reviewer');
+
+    await component.rejectChange();
+
+    expect(reject).not.toHaveBeenCalled();
+    expect(component.actionError()).toBe('Rejection reason is required.');
+  });
+
+  it('should handle approval errors', async () => {
+    getById.mockResolvedValue({
+      ...request,
+      status: 'pending_approval'
+    });
+    await render();
+
+    approve.mockRejectedValue(new Error('Approval failed.'));
+    component.reviewer.set('Jose Reviewer');
+
+    await component.approveChange();
+
+    expect(component.actionError()).toBe('Approval failed.');
+    expect(component.reviewing()).toBe(false);
+  });
+
+  it('should handle rejection errors', async () => {
+    getById.mockResolvedValue({
+      ...request,
+      status: 'pending_approval'
+    });
+    await render();
+
+    reject.mockRejectedValue(new Error('Rejection failed.'));
+    component.reviewer.set('Jose Reviewer');
+    component.rejectionReason.set('Insufficient rollback plan');
+
+    await component.rejectChange();
+
+    expect(component.actionError()).toBe('Rejection failed.');
+    expect(component.reviewing()).toBe(false);
+  });
+
+
 });

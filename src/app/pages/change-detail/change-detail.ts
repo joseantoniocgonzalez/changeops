@@ -34,8 +34,13 @@ export class ChangeDetail implements OnInit {
   readonly loading = signal(true);
   readonly notFound = signal(false);
   readonly error = signal<string | null>(null);
+
   readonly submitting = signal(false);
+  readonly reviewing = signal(false);
   readonly actionError = signal<string | null>(null);
+
+  readonly reviewer = signal('');
+  readonly rejectionReason = signal('');
 
   private readonly statusLabels: Record<ChangeStatus, string> = {
     draft: 'Draft',
@@ -104,6 +109,95 @@ export class ChangeDetail implements OnInit {
       );
     } finally {
       this.submitting.set(false);
+    }
+  }
+
+  async approveChange(): Promise<void> {
+    const current = this.change();
+
+    if (
+      !current ||
+      current.status !== 'pending_approval' ||
+      this.reviewing()
+    ) {
+      return;
+    }
+
+    const reviewer = this.reviewer().trim();
+
+    this.actionError.set(null);
+
+    if (!reviewer) {
+      this.actionError.set('Reviewer is required.');
+      return;
+    }
+
+    this.reviewing.set(true);
+
+    try {
+      const updated = await this.management.approve(
+        current.id,
+        reviewer
+      );
+
+      this.change.set(updated);
+
+    } catch (error) {
+      this.actionError.set(
+        error instanceof Error
+          ? error.message
+          : 'Unable to approve this change request.'
+      );
+    } finally {
+      this.reviewing.set(false);
+    }
+  }
+
+  async rejectChange(): Promise<void> {
+    const current = this.change();
+
+    if (
+      !current ||
+      current.status !== 'pending_approval' ||
+      this.reviewing()
+    ) {
+      return;
+    }
+
+    const reviewer = this.reviewer().trim();
+    const reason = this.rejectionReason().trim();
+
+    this.actionError.set(null);
+
+    if (!reviewer) {
+      this.actionError.set('Reviewer is required.');
+      return;
+    }
+
+    if (!reason) {
+      this.actionError.set('Rejection reason is required.');
+      return;
+    }
+
+    this.reviewing.set(true);
+
+    try {
+      const updated = await this.management.reject(
+        current.id,
+        reviewer,
+        reason
+      );
+
+      this.change.set(updated);
+
+    } catch (error) {
+      this.actionError.set(
+        error instanceof Error
+          ? error.message
+          : 'Unable to reject this change request.'
+      );
+    } finally {
+      this.reviewing.set(false);
     }
   }
 

@@ -1,1 +1,97 @@
-<p>approvals works!</p>
+<section class="approvals-page">
+
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">CHANGE CONTROL</span>
+      <h1>Pending approvals</h1>
+      <p>Review and manage infrastructure change requests awaiting approval.</p>
+    </div>
+
+    <div class="approval-counter">
+      <strong>{{ approvals().length }}</strong>
+      <span>Pending requests</span>
+    </div>
+  </header>
+
+  <section class="approvals-panel" aria-label="Pending approvals">
+
+    @if (loading()) {
+      <div class="state-panel" role="status">
+        <p>Loading pending approvals...</p>
+      </div>
+    } @else if (error()) {
+      <div class="state-panel" role="alert">
+        <h2>Unable to load approvals</h2>
+        <p>{{ error() }}</p>
+        <button type="button" (click)="loadApprovals()">
+          Try again
+        </button>
+      </div>
+    } @else if (approvals().length === 0) {
+      <div class="state-panel">
+        <h2>No pending approvals</h2>
+        <p>There are currently no change requests waiting for review.</p>
+      </div>
+    } @else {
+
+      <div class="list-heading">
+        <h2>Requests awaiting review</h2>
+        <span>{{ approvals().length }} pending</span>
+      </div>
+
+      <div class="approval-list">
+
+        @for (approval of approvals(); track approval.id) {
+          <article class="approval-item">
+
+            <div class="approval-main">
+              <span class="reference">{{ approval.reference }}</span>
+
+              <h3>
+                <a [routerLink]="['/changes', approval.id]">
+                  {{ approval.title }}
+                </a>
+              </h3>
+
+              <p>
+                {{ approval.affectedSystem }} ·
+                Requested by {{ approval.requestedBy }}
+              </p>
+            </div>
+
+            <div class="approval-details">
+
+              <div class="approval-levels">
+                <span class="risk">
+                  Risk: {{ approval.risk }}
+                </span>
+
+                <span class="impact">
+                  Impact: {{ approval.impact }}
+                </span>
+              </div>
+
+              <div class="maintenance-window">
+                <span>Planned maintenance</span>
+                <time>
+                  {{ approval.plannedStartAt | date:'dd MMM yyyy, HH:mm' }}
+                </time>
+              </div>
+
+              <a
+                class="review-link"
+                [routerLink]="['/changes', approval.id]">
+                Review request →
+              </a>
+
+            </div>
+
+          </article>
+        }
+
+      </div>
+    }
+
+  </section>
+
+</section>
